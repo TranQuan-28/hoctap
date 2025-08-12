@@ -1,0 +1,459 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DỊCH VỤ HỌC TẬP - SÁNG TẠO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f7f8fc;
+        }
+        #password-modal {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        .tool-card {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+        .tool-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.1);
+        }
+        .tool-card i {
+            background: linear-gradient(135deg, #4f46e5, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        #response-box {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            min-height: 150px;
+            max-height: 60vh;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        #response-box pre {
+             white-space: pre-wrap;
+             word-wrap: break-word;
+             background-color: #1f2937;
+             color: #e5e7eb;
+             padding: 1rem;
+             border-radius: 0.5rem;
+        }
+        #response-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Password Modal -->
+    <div id="password-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-sm w-full text-center transform transition-all">
+            <h2 class="text-2xl font-bold mb-4 text-gray-700">Xác Thực Truy Cập</h2>
+            <p class="text-gray-500 mb-6">Vui lòng nhập mật khẩu để sử dụng dịch vụ.</p>
+            <div class="relative">
+                <input type="password" id="password-input" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition pr-10" placeholder="Mật khẩu...">
+                <button id="toggle-password" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-blue-600">
+                    <i class="fa-solid fa-eye"></i>
+                </button>
+            </div>
+            <button id="password-submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg mt-4 hover:bg-blue-700 transition-transform transform hover:scale-105">
+                Truy Cập
+            </button>
+            <div id="password-error" class="mt-4 text-red-500 font-medium hidden">
+                <p>Mật khẩu không đúng!</p>
+                <p class="text-sm text-gray-600 mt-2">Nếu bạn chưa đăng ký, vui lòng liên hệ hỗ trợ:</p>
+                <a href="https://zalo.me/0799457172" target="_blank" class="inline-block bg-green-500 text-white font-bold py-2 px-4 rounded-lg mt-2 hover:bg-green-600 transition">
+                    <i class="fa-brands fa-viber"></i> Liên hệ Zalo
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (hidden by default) -->
+    <div id="main-content" class="hidden">
+        <header class="bg-white shadow-sm sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                <h1 class="text-2xl md:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500">
+                    DỊCH VỤ HỌC TẬP - SÁNG TẠO
+                </h1>
+                <button id="home-button" class="hidden bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg hover:bg-gray-300 transition">
+                    <i class="fa-solid fa-house mr-2"></i>Trang Chủ
+                </button>
+            </div>
+        </header>
+
+        <!-- Homepage / Dashboard -->
+        <main id="homepage" class="container mx-auto p-4 md:p-8">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-gray-800">Bộ Công Cụ AI Toàn Năng</h2>
+                <p class="text-lg text-gray-500 mt-2">Trợ lý đắc lực cho học tập, công việc và sáng tạo.</p>
+            </div>
+            
+            <!-- Tool Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Job Application Suite -->
+                <div class="tool-card" data-tool="viet-cv"><i class="fa-solid fa-file-lines fa-3x mb-4"></i><h3 class="font-bold text-lg">Viết CV/Resume</h3></div>
+                <div class="tool-card" data-tool="soan-thu"><i class="fa-solid fa-file-pen fa-3x mb-4"></i><h3 class="font-bold text-lg">Soạn Thư Xin Việc</h3></div>
+                <div class="tool-card" data-tool="luyen-phong-van"><i class="fa-solid fa-user-tie fa-3x mb-4"></i><h3 class="font-bold text-lg">Luyện Phỏng Vấn</h3></div>
+                <div class="tool-card" data-tool="tu-van-nghe"><i class="fa-solid fa-compass fa-3x mb-4"></i><h3 class="font-bold text-lg">Tư Vấn Nghề Nghiệp</h3></div>
+                
+                <!-- Academic & Creative Tools -->
+                <div class="tool-card" data-tool="giai-bai-tap"><i class="fa-solid fa-calculator fa-3x mb-4"></i><h3 class="font-bold text-lg">Giải Bài Tập</h3></div>
+                <div class="tool-card" data-tool="sua-loi-code"><i class="fa-solid fa-code fa-3x mb-4"></i><h3 class="font-bold text-lg">Sửa Lỗi Code</h3></div>
+                <div class="tool-card" data-tool="dich-tieng-anh"><i class="fa-solid fa-language fa-3x mb-4"></i><h3 class="font-bold text-lg">Dịch Thuật</h3></div>
+                <div class="tool-card" data-tool="tom-tat"><i class="fa-solid fa-align-left fa-3x mb-4"></i><h3 class="font-bold text-lg">Tóm Tắt Văn Bản</h3></div>
+                <div class="tool-card" data-tool="y-tuong"><i class="fa-solid fa-lightbulb fa-3x mb-4"></i><h3 class="font-bold text-lg">Khơi Nguồn Ý Tưởng</h3></div>
+                <div class="tool-card" data-tool="dan-y-ppt"><i class="fa-solid fa-person-chalkboard fa-3x mb-4"></i><h3 class="font-bold text-lg">Dàn Ý PowerPoint</h3></div>
+                <div class="tool-card" data-tool="lich-hoc"><i class="fa-solid fa-calendar-days fa-3x mb-4"></i><h3 class="font-bold text-lg">Lên Lịch Học</h3></div>
+                <div class="tool-card" data-tool="ve-tranh-ai"><i class="fa-solid fa-palette fa-3x mb-4"></i><h3 class="font-bold text-lg">Vẽ Tranh AI</h3></div>
+            </div>
+        </main>
+
+        <!-- Tool Interface View -->
+        <div id="tool-view" class="hidden container mx-auto p-4 md:p-6">
+            <div id="tool-interface" class="bg-white p-6 rounded-xl shadow-lg mb-6">
+                <h2 id="tool-title" class="text-3xl font-bold mb-2 text-gray-800"></h2>
+                <p id="tool-description" class="text-gray-500 mb-6"></p>
+                <div id="input-area" class="mt-4"></div>
+            </div>
+
+            <div id="response-container" class="bg-white p-6 rounded-xl shadow-lg hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-700">Phản hồi từ AI</h3>
+                    <button id="clear-response-btn" class="text-gray-400 hover:text-red-500 transition">
+                        <i class="fas fa-trash-alt"></i> Xóa
+                    </button>
+                </div>
+                <div id="loader" class="hidden flex justify-center items-center my-8">
+                    <div class="loader"></div>
+                </div>
+                <div id="response-box"></div>
+            </div>
+        </div>
+
+        <footer class="bg-gray-800 text-white mt-16 pt-12 pb-8">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                     <h3 class="text-3xl font-bold">Người dùng nói gì về chúng tôi?</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-12 text-sm">
+                    <!-- Testimonials -->
+                    <div class="bg-gray-700 p-4 rounded-lg"><p class="italic">"Trang web này đã cứu mình qua bao mùa deadline. Chức năng sửa lỗi code đỉnh thật sự!"</p><p class="font-bold text-right mt-2">- Trần Minh Khang</p></div>
+                    <div class="bg-gray-700 p-4 rounded-lg"><p class="italic">"Nhờ có công cụ viết CV và thư xin việc mà mình đã tự tin nộp đơn và có được công việc mơ ước. Cảm ơn rất nhiều!"</p><p class="font-bold text-right mt-2">- Lê Bảo Trâm</p></div>
+                    <div class="bg-gray-700 p-4 rounded-lg"><p class="italic">"Công cụ vẽ tranh AI quá tuyệt vời! Mình đã tạo được rất nhiều hình ảnh độc đáo cho bài thuyết trình."</p><p class="font-bold text-right mt-2">- Nguyễn An Nhiên</p></div>
+                    <div class="bg-gray-700 p-4 rounded-lg"><p class="italic">"Mình là dân văn phòng, chức năng tóm tắt văn bản và lên lịch giúp mình tiết kiệm cả tấn thời gian. 10 điểm!"</p><p class="font-bold text-right mt-2">- Phạm Gia Hân</p></div>
+                    <div class="bg-gray-700 p-4 rounded-lg"><p class="italic">"Luyện phỏng vấn với AI rất hay, giúp mình chuẩn bị tốt hơn và giảm bớt căng thẳng trước buổi phỏng vấn thật."</p><p class="font-bold text-right mt-2">- Vũ Tuấn Kiệt</p></div>
+                </div>
+                <div class="border-t border-gray-600 pt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                     <div>
+                        <h4 class="font-bold text-lg mb-3">Động lực mỗi ngày</h4>
+                        <p id="motivational-quote" class="text-gray-300 italic">"Cách tốt nhất để dự đoán tương lai là tạo ra nó."</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-3">Quảng cáo & Liên hệ</h4>
+                        <p class="text-gray-300">Nền tảng được phát triển và hỗ trợ bởi tôi.</p>
+                        <p class="font-bold text-xl text-blue-300 mt-1">SĐT/Zalo: 0799 457 172</p>
+                    </div>
+                </div>
+                <div class="text-center text-gray-500 mt-8 text-sm">
+                    &copy; 2024 DỊCH VỤ HỌC TẬP - SÁNG TẠO. All Rights Reserved.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- ELEMENTS ---
+            const passwordModal = document.getElementById('password-modal');
+            const passwordInput = document.getElementById('password-input');
+            const passwordSubmit = document.getElementById('password-submit');
+            const passwordError = document.getElementById('password-error');
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const mainContent = document.getElementById('main-content');
+            const homepage = document.getElementById('homepage');
+            const toolView = document.getElementById('tool-view');
+            const toolCards = document.querySelectorAll('.tool-card');
+            const homeButton = document.getElementById('home-button');
+            const toolTitle = document.getElementById('tool-title');
+            const toolDescription = document.getElementById('tool-description');
+            const inputArea = document.getElementById('input-area');
+            const responseContainer = document.getElementById('response-container');
+            const responseBox = document.getElementById('response-box');
+            const clearResponseBtn = document.getElementById('clear-response-btn');
+            const loader = document.getElementById('loader');
+            const quoteElement = document.getElementById('motivational-quote');
+
+            // --- STATE ---
+            let currentTool = null;
+            const correctPassword = 'nentanghoctap';
+            const quotes = [
+                "Cách tốt nhất để dự đoán tương lai là tạo ra nó.",
+                "Đừng chờ đợi cơ hội, hãy tạo ra nó.",
+                "Thành công không phải là đích đến, mà là một cuộc hành trình.",
+                "Người duy nhất bạn nên cố gắng để trở nên tốt hơn chính là bạn của ngày hôm qua.",
+                "Hãy tin rằng bạn có thể và bạn đã đi được nửa đường.",
+                "Kỷ luật là cầu nối giữa mục tiêu và thành tựu.",
+                "Hôm nay hãy làm điều mà người khác không làm, ngày mai bạn sẽ có được điều người khác không có.",
+                "Thất bại sẽ không bao giờ đánh gục được tôi nếu quyết tâm thành công của tôi đủ lớn."
+            ];
+
+            // --- PASSWORD LOGIC ---
+            function checkPassword() {
+                if (passwordInput.value === correctPassword) {
+                    passwordModal.classList.add('hidden');
+                    mainContent.classList.remove('hidden');
+                    initApp();
+                } else {
+                    passwordError.classList.remove('hidden');
+                }
+            }
+            passwordSubmit.addEventListener('click', checkPassword);
+            passwordInput.addEventListener('keypress', (e) => e.key === 'Enter' && checkPassword());
+            togglePasswordBtn.addEventListener('click', () => {
+                const icon = togglePasswordBtn.querySelector('i');
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    passwordInput.type = 'password';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
+
+            // --- APP INITIALIZATION & NAVIGATION ---
+            function initApp() {
+                quoteElement.textContent = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+                
+                toolCards.forEach(card => {
+                    card.addEventListener('click', () => {
+                        currentTool = card.dataset.tool;
+                        showToolView(currentTool);
+                    });
+                });
+
+                homeButton.addEventListener('click', showHomepage);
+                clearResponseBtn.addEventListener('click', () => {
+                    responseBox.innerHTML = '';
+                    responseContainer.classList.add('hidden');
+                });
+            }
+
+            function showHomepage() {
+                homepage.classList.remove('hidden');
+                toolView.classList.add('hidden');
+                homeButton.classList.add('hidden');
+            }
+
+            function showToolView(toolId) {
+                homepage.classList.add('hidden');
+                toolView.classList.remove('hidden');
+                homeButton.classList.remove('hidden');
+                activateTool(toolId);
+            }
+
+            // --- TOOL UI RENDERING ---
+            function activateTool(toolId) {
+                responseContainer.classList.add('hidden');
+                responseBox.innerHTML = '';
+                inputArea.innerHTML = '';
+
+                let title = '', description = '', placeholder = '', specificUI = '';
+
+                switch (toolId) {
+                    // Job Suite
+                    case 'viet-cv':
+                        title = 'Viết CV / Resume';
+                        description = 'Tạo một bản CV chuyên nghiệp, ấn tượng từ thông tin bạn cung cấp.';
+                        placeholder = 'Nhập các thông tin của bạn để tạo CV:\n- Vị trí ứng tuyển: Nhân viên Marketing\n- Thông tin cá nhân: Nguyễn Văn A, email@example.com, 0123456789\n- Học vấn: Cử nhân Marketing, Đại học Kinh tế TP.HCM\n- Kinh nghiệm: Thực tập sinh tại Công ty XYZ, ...\n- Kỹ năng: Giao tiếp, làm việc nhóm, Tiếng Anh B2...';
+                        break;
+                    case 'soan-thu':
+                        title = 'Soạn Thư Xin Việc';
+                        description = 'AI sẽ giúp bạn viết một lá thư xin việc (cover letter) thuyết phục và phù hợp với vị trí ứng tuyển.';
+                        placeholder = 'Nhập thông tin để viết thư xin việc:\n- Vị trí ứng tuyển: Lập trình viên Python\n- Tên công ty: Công ty ABC\n- 3 điểm mạnh nổi bật của bạn liên quan đến vị trí này: (1) 2 năm kinh nghiệm với Django, (2) Kỹ năng giải quyết vấn đề tốt, (3) Tinh thần học hỏi cao.';
+                        break;
+                    case 'luyen-phong-van':
+                        title = 'Luyện Phỏng Vấn';
+                        description = 'Đóng vai nhà tuyển dụng, AI sẽ đặt câu hỏi và đưa ra nhận xét để bạn tự tin hơn.';
+                        placeholder = 'Nhập vị trí bạn sắp phỏng vấn để bắt đầu. Ví dụ: "Chuyên viên phân tích dữ liệu"';
+                        break;
+                    case 'tu-van-nghe':
+                        title = 'Tư Vấn Nghề Nghiệp';
+                        description = 'Dựa vào sở thích và kỹ năng, AI sẽ phân tích và gợi ý những con đường sự nghiệp phù hợp với bạn.';
+                        placeholder = 'Mô tả về bản thân để AI tư vấn:\n- Sở thích: Đọc sách, vẽ, chơi game chiến thuật.\n- Các môn học giỏi: Văn, Sử, Anh.\n- Kỹ năng: Viết lách, tư duy logic, sáng tạo.\n- Mong muốn: Một công việc không quá gò bó về thời gian, có thể phát huy sự sáng tạo.';
+                        break;
+                    
+                    // Other tools
+                    case 'giai-bai-tap':
+                        title = 'Giải Bài Tập';
+                        description = 'Nhập đề bài, câu hỏi toán, lý, hóa, văn... AI sẽ đưa ra lời giải chi tiết.';
+                        placeholder = 'Ví dụ: Phân tích khổ thơ đầu bài thơ "Sóng" của Xuân Quỳnh...';
+                        break;
+                    case 'sua-loi-code':
+                        title = 'Sửa Lỗi Code';
+                        description = 'Dán đoạn code bị lỗi, AI sẽ tìm lỗi, giải thích và đưa ra phiên bản đúng.';
+                        placeholder = 'Dán đoạn code cần sửa lỗi vào đây...';
+                        specificUI = `<label for="language-select" class="block text-sm font-medium text-gray-700 mb-1">Chọn ngôn ngữ:</label><select id="language-select" class="w-full p-2 border border-gray-300 rounded-md mb-4"><option>JavaScript</option><option>Python</option><option>Java</option><option>C++</option><option>HTML</option><option>CSS</option><option>SQL</option><option>Khác</option></select>`;
+                        break;
+                    case 'dich-tieng-anh':
+                        title = 'Dịch Thuật';
+                        description = 'Dịch văn bản, câu từ giữa các ngôn ngữ một cách tự nhiên.';
+                        placeholder = 'Nhập văn bản cần dịch...';
+                        break;
+                    case 'tom-tat':
+                        title = 'Tóm Tắt Văn Bản';
+                        description = 'Rút gọn những văn bản dài thành các ý chính, giúp tiết kiệm thời gian đọc.';
+                        placeholder = 'Dán đoạn văn bản dài cần tóm tắt vào đây...';
+                        break;
+                    case 'y-tuong':
+                        title = 'Khơi Nguồn Ý Tưởng';
+                        description = 'Tìm kiếm ý tưởng cho bất kỳ chủ đề nào, từ kinh doanh, học tập đến nghệ thuật.';
+                        placeholder = 'Ví dụ: "tên cho một quán cà phê sách", "ý tưởng cho video TikTok"...';
+                        break;
+                    case 'dan-y-ppt':
+                        title = 'Tạo Dàn Ý PowerPoint';
+                        description = 'Nhập chủ đề, AI sẽ tạo dàn ý chi tiết cho bài thuyết trình của bạn.';
+                        placeholder = 'Nhập chủ đề chính của bài thuyết trình...';
+                        break;
+                    case 'lich-hoc':
+                        title = 'Tư Vấn Lịch Học';
+                        description = 'AI sẽ giúp bạn sắp xếp thời gian biểu hợp lý dựa trên các môn học và công việc.';
+                        placeholder = 'Liệt kê các môn học, công việc và mục tiêu của bạn...';
+                        break;
+                    case 've-tranh-ai':
+                        title = 'Vẽ Tranh AI';
+                        description = 'Biến ý tưởng của bạn thành hình ảnh độc đáo. Hãy mô tả thật chi tiết!';
+                        placeholder = 'Ví dụ: "một phi hành gia cưỡi ngựa trên sao hỏa, tranh sơn dầu", "logo cho một tiệm bánh hình con mèo dễ thương"...';
+                        break;
+                }
+                
+                toolTitle.textContent = title;
+                toolDescription.textContent = description;
+                
+                inputArea.innerHTML = `
+                    ${specificUI}
+                    <textarea id="user-input" class="w-full h-48 p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500" placeholder="${placeholder}"></textarea>
+                    <button id="submit-request" class="w-full mt-4 bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-transform transform hover:scale-105 flex items-center justify-center">
+                        <i class="fa-solid fa-paper-plane mr-2"></i> Gửi Yêu Cầu
+                    </button>
+                `;
+
+                document.getElementById('submit-request').addEventListener('click', handleRequest);
+            }
+
+            // --- API & REQUEST HANDLING ---
+            async function handleRequest() {
+                const userInputElement = document.getElementById('user-input');
+                const userInput = userInputElement.value.trim();
+                if (!userInput) { alert('Vui lòng nhập nội dung yêu cầu!'); return; }
+
+                let prompt = '';
+                switch (currentTool) {
+                    case 'viet-cv': prompt = `Hãy tạo một CV/Resume chuyên nghiệp dựa trên các thông tin sau. Trình bày rõ ràng, có cấu trúc (Thông tin cá nhân, Mục tiêu nghề nghiệp, Học vấn, Kinh nghiệm, Kỹ năng, Hoạt động ngoại khóa). Thông tin: \n${userInput}`; break;
+                    case 'soan-thu': prompt = `Hãy viết một thư xin việc (cover letter) chuyên nghiệp và thuyết phục dựa trên các thông tin sau: \n${userInput}`; break;
+                    case 'luyen-phong-van': prompt = `Tôi sắp phỏng vấn cho vị trí "${userInput}". Hãy đóng vai nhà tuyển dụng và đặt cho tôi 5 câu hỏi phỏng vấn hóc búa và thực tế nhất cho vị trí này. Sau mỗi câu hỏi, hãy thêm gợi ý về cách trả lời tốt.`; break;
+                    case 'tu-van-nghe': prompt = `Tôi là một người có những đặc điểm sau: ${userInput}. Dựa vào những thông tin này, hãy phân tích và gợi ý cho tôi 3 ngành nghề phù hợp nhất. Với mỗi ngành, hãy giải thích tại sao nó phù hợp và lộ trình phát triển sự nghiệp cơ bản.`; break;
+                    case 'giai-bai-tap': prompt = `Hãy giải bài tập sau một cách chi tiết, từng bước một và dễ hiểu: "${userInput}"`; break;
+                    case 'sua-loi-code':
+                        const language = document.getElementById('language-select').value;
+                        prompt = `Tôi có một đoạn code bằng ngôn ngữ ${language} và nó đang bị lỗi. Hãy tìm lỗi, giải thích nguyên nhân tại sao nó sai, và cung cấp phiên bản code đã được sửa đúng và tối ưu hơn. Đây là code của tôi:\n\n\`\`\`${language.toLowerCase()}\n${userInput}\n\`\`\``;
+                        break;
+                    default: prompt = `Thực hiện yêu cầu sau đây cho công cụ "${toolTitle.textContent}": ${userInput}`; break;
+                }
+                 if (currentTool === 've-tranh-ai') {
+                    prompt = userInput;
+                }
+
+                await callGeminiAPI(prompt, currentTool);
+            }
+            
+            async function callGeminiAPI(prompt, toolType) {
+                responseContainer.classList.remove('hidden');
+                loader.classList.remove('hidden');
+                responseBox.innerHTML = '';
+
+                const apiKey = ""; // Canvas will provide the key
+                let apiUrl, payload;
+
+                if (toolType === 've-tranh-ai') {
+                    apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key=${apiKey}`;
+                    payload = { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['IMAGE'] } };
+                } else {
+                    apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                    payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const result = await response.json();
+                    loader.classList.add('hidden');
+
+                    if (toolType === 've-tranh-ai') {
+                        const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                        if (base64Data) {
+                            responseBox.innerHTML = `<img src="data:image/png;base64,${base64Data}" alt="AI generated image">`;
+                        } else {
+                            responseBox.textContent = 'Xin lỗi, không thể tạo hình ảnh. Vui lòng thử một mô tả khác.';
+                        }
+                    } else {
+                        if (result.candidates && result.candidates[0].content.parts.length > 0) {
+                            const rawText = result.candidates[0].content.parts[0].text;
+                            responseBox.innerHTML = marked.parse(rawText);
+                        } else {
+                            responseBox.textContent = 'Xin lỗi, không nhận được phản hồi hợp lệ từ AI. Vui lòng thử lại.';
+                        }
+                    }
+                } catch (error) {
+                    console.error('API call failed:', error);
+                    loader.classList.add('hidden');
+                    responseBox.textContent = 'Đã xảy ra lỗi khi kết nối đến AI. Vui lòng thử lại sau ít phút.';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
